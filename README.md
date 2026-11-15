@@ -81,6 +81,22 @@ Comportement réseau : timeout 15 s (prévisions) / 20 s (archive), 2 nouvelles 
 - Les réanalyses ERA5 ne sont pas des mesures de station et ne permettent pas de conclure à un changement climatique sur une courte période.
 - Aucun seuil affiché ne constitue une alerte officielle.
 
+### Holt-Winters (lissage exponentiel)
+
+Le lissage de Holt-Winters additif saisonnier porte sur la série des **moyennes mensuelles** (et non sur les jours), uniquement si elle compte au moins 24 mois consécutifs complets. Les trois paramètres de lissage sont estimés par **Nelder-Mead contraint** sur `[0,01 ; 0,99]³`, initialisé par une grille grossière 3³, en minimisant le MSE d'ajustement. La prévision porte sur 12 mois, avec un intervalle `valeur ± 1,96 × RMSE`.
+
+Choix mesurés dans le dépôt (séries mensuelles synthétiques de 120 à 480 mois, 3 graines) :
+
+| Méthode | Précision d'ajustement | Coût du Holt-Winters seul |
+| --- | --- | --- |
+| Grille 5³ (125 combinaisons, résolution 0,2) | référence | référence |
+| Nelder-Mead, arrêt sur stagnation (`patience = 15`) | RMSE **−2,5 à −5 %** | **1,3 à 1,5×** |
+| Nelder-Mead sans arrêt (`maxIter = 300`) | identique à la 5ᵉ décimale | **9×** |
+
+Le simplexe plafonne en une soixantaine d'itérations : au-delà, le RMSE ne bouge plus alors que chaque itération coûte un ajustement complet. D'où l'arrêt après 15 itérations sans progrès significatif (tolérance relative `1e-7`) et un `maxIter = 100` qui n'est qu'un garde-fou, jamais atteint. L'erreur de prévision à 12 mois s'améliore en moyenne de quelques pour cent, sans garantie sur chaque série.
+
+Cette qualité est figée par `tests/holtWinters.test.ts` : un retour à la grille grossière, ou un arrêt sur stagnation trop précoce, fait échouer le test.
+
 ### Exports
 
 - **CSV** : UTF-8, en-têtes avec unités, champ vide pour `null`, protection contre les formules de tableur sans altérer les nombres négatifs. Toutes les lignes filtrées sont exportées, pas seulement la page visible.

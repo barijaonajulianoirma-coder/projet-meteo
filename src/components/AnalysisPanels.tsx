@@ -378,9 +378,9 @@ export function AnalysisPanels({ data }: { data: AnalysisPayload }): JSX.Element
         {data.holtWinters && (
           <>
             <div className="indicators-grid">
-              <IndicatorCard label="Holt-Winters α" value={formatNumber(data.holtWinters.alpha)} />
-              <IndicatorCard label="β" value={formatNumber(data.holtWinters.beta)} />
-              <IndicatorCard label="γ" value={formatNumber(data.holtWinters.gamma)} />
+              <IndicatorCard label="Holt-Winters α (niveau)" value={formatNumber(data.holtWinters.alpha)} />
+              <IndicatorCard label="β (tendance)" value={formatNumber(data.holtWinters.beta)} />
+              <IndicatorCard label="γ (saisonnalité)" value={formatNumber(data.holtWinters.gamma)} />
               <IndicatorCard label="RMSE ajustement" value={withUnit(data.holtWinters.rmse, tempUnit)} />
             </div>
             <ChartPanel
