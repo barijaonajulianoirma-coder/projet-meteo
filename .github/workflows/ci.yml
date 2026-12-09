@@ -1,9 +1,11 @@
 name: CI
 
+# La CI s'exécute sur toutes les branches poussées, pas seulement main/master :
+# une branche de travail est validée avant d'être proposée en pull request.
 on:
   push:
-    branches: [main, master]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
