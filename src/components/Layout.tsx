@@ -29,6 +29,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [{ to: '/previsions', label: 'Forecast Analytics', icon: 'forecast' }],
   },
   {
+    label: 'Comparaison',
+    items: [{ to: '/comparaison', label: 'Comparaison des villes', icon: 'map' }],
+  },
+  {
     label: 'Analyse',
     items: [
       { to: '/#chart-temperature', label: 'Température', icon: 'temperature' },
@@ -53,6 +57,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 const MOBILE_NAV: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/previsions', label: 'Prévisions', icon: 'forecast' },
+  { to: '/comparaison', label: 'Villes', icon: 'map' },
   { to: '/historique', label: 'Historique', icon: 'history' },
   { to: '/methodologie', label: 'Méthode', icon: 'report' },
 ];

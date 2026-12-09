@@ -11,9 +11,13 @@ import { Loading } from './components/ui.js';
 import './index.css';
 import './theme.css';
 import './dashboard.css';
+import './comparison.css';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.js').then((m) => ({ default: m.Dashboard })));
 const Forecasts = lazy(() => import('./pages/Forecasts.js').then((m) => ({ default: m.Forecasts })));
+const CityComparison = lazy(() =>
+  import('./pages/CityComparison.js').then((m) => ({ default: m.CityComparison })),
+);
 const History = lazy(() => import('./pages/History.js').then((m) => ({ default: m.History })));
 const Agronomy = lazy(() => import('./pages/Agronomy.js').then((m) => ({ default: m.Agronomy })));
 const Methodology = lazy(() => import('./pages/Methodology.js').then((m) => ({ default: m.Methodology })));
@@ -36,6 +40,7 @@ createRoot(root).render(
                     <Routes>
                       <Route path="/" element={<Dashboard />} />
                       <Route path="/previsions" element={<Forecasts />} />
+                      <Route path="/comparaison" element={<CityComparison />} />
                       <Route path="/historique" element={<History />} />
                       <Route path="/agronomie" element={<Agronomy />} />
                       <Route path="/methodologie" element={<Methodology />} />

@@ -321,6 +321,57 @@ test('étude agronomique : culture, indicateurs et détail journalier', async ({
   expect(errors).toEqual([]);
 });
 
+test('comparaison des villes : six KPI, graphiques et filtres', async ({ page }) => {
+  const errors = collectConsoleErrors(page);
+  const captured = await installApiMocks(page);
+
+  await page.goto('/comparaison');
+  await expect(page.getByRole('heading', { level: 1, name: 'Comparaison des villes' })).toBeVisible();
+  await expect(page.locator('.city-kpi')).toHaveCount(6);
+  await expect(page.locator('.city-kpi').first()).toContainText('24,5');
+
+  await expect(page.getByRole('heading', { name: 'Températures comparées' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Évolution des températures' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Précipitations comparées' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Carte des six villes' })).toBeVisible();
+  await expect(page.locator('.city-table-wrap tbody tr')).toHaveCount(6);
+  await expect.poll(() => captured.weather.length).toBeGreaterThanOrEqual(6);
+
+  await page.locator('.city-filters').getByRole('button', { name: 'Toliara', exact: true }).click();
+  await expect(page.locator('.city-kpi')).toHaveCount(5);
+
+  await page.locator('.city-filters').getByRole('button', { name: '3 jours' }).click();
+  await expect(page.locator('.city-kpi').first()).toContainText('3/3 j');
+
+  expect(errors).toEqual([]);
+});
+
+test('comparaison des villes : une ville indisponible reste explicite', async ({ page }) => {
+  const errors = collectConsoleErrors(page);
+  await installApiMocks(page);
+  await page.route('**/api/weather**', async (route) => {
+    if (route.request().url().includes('latitude=-23.3568')) {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Service météo indisponible', reason: 'Réponse de test' }),
+      });
+      return;
+    }
+    await route.fallback();
+  });
+
+  await page.goto('/comparaison');
+  await expect(page.getByText('Données indisponibles pour Toliara.')).toBeVisible();
+  await expect(page.locator('.city-kpi').filter({ hasText: 'Toliara' })).toContainText('Données indisponibles');
+  await expect(page.locator('.city-table-wrap tbody tr')).toHaveCount(6);
+  await expect(page.locator('.city-kpi').filter({ hasText: 'Toliara' })).toContainText('Service météo indisponible');
+
+  // Le 503 simulé est journalisé par le navigateur comme échec réseau : le test
+  // vérifie qu'aucune erreur applicative (React, rendu) ne s'y ajoute.
+  expect(errors.filter((error) => !error.includes('Failed to load resource'))).toEqual([]);
+});
+
 test.describe('affichage mobile', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

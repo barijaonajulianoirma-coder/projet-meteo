@@ -7,14 +7,17 @@ export interface Coordinates {
 
 export interface CoordinatePreset extends Coordinates {
   name: string;
+  /** Région administrative, utilisée par la comparaison inter-villes. */
+  region?: string;
 }
 
 export const COORDINATE_PRESETS: CoordinatePreset[] = [
-  { name: 'Antananarivo', latitude: -18.8792, longitude: 47.5079 },
-  { name: 'Toamasina', latitude: -18.1492, longitude: 49.4023 },
-  { name: 'Fianarantsoa', latitude: -21.4527, longitude: 47.0857 },
-  { name: 'Antsiranana', latitude: -12.2795, longitude: 49.2913 },
-  { name: 'Toliara', latitude: -23.3568, longitude: 43.6662 },
+  { name: 'Antananarivo', latitude: -18.8792, longitude: 47.5079, region: 'Analamanga' },
+  { name: 'Toamasina', latitude: -18.1492, longitude: 49.4023, region: 'Atsinanana' },
+  { name: 'Fianarantsoa', latitude: -21.4527, longitude: 47.0857, region: 'Haute Matsiatra' },
+  { name: 'Antsiranana', latitude: -12.2795, longitude: 49.2913, region: 'Diana' },
+  { name: 'Toliara', latitude: -23.3568, longitude: 43.6662, region: 'Atsimo-Andrefana' },
+  { name: 'Mahajanga', latitude: -15.7167, longitude: 46.3167, region: 'Boeny' },
 ];
 
 const STORAGE_KEY = 'meteo-analyse:coordinates';
