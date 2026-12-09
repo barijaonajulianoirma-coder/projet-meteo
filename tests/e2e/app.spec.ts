@@ -15,6 +15,14 @@ interface CapturedRequests {
 async function installApiMocks(page: Page): Promise<CapturedRequests> {
   const captured: CapturedRequests = { weather: [], history: [], analysis: [] };
 
+  await page.route('**/api/health**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ status: 'ok', timestamp: '2026-11-10T09:00:00.000Z', uptimeSeconds: 3600 }),
+    });
+  });
+
   await page.route('**/api/auth/status**', async (route) => {
     await route.fulfill({
       status: 200,
@@ -75,6 +83,12 @@ test('tableau de bord : conditions, graphiques et tableau 7 jours', async ({ pag
 
   await expect(page.getByRole('heading', { name: /Conditions actuelles/ })).toBeVisible();
   await expect(page.getByText(/24,5/).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Carte météorologique interactive' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lecture analytique du climat' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lecture' })).toBeVisible();
+  const layerGroup = page.getByRole('group', { name: 'Couche météorologique' });
+  await layerGroup.getByRole('button', { name: 'Humidité' }).click();
+  await expect(layerGroup.getByRole('button', { name: 'Humidité' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Conditions issues de modèles météorologiques').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: /Température — 48 prochaines heures/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Prévisions — 7 jours/ })).toBeVisible();
@@ -96,7 +110,7 @@ test('changement de coordonnées : la requête utilise les nouvelles valeurs', a
   await page.getByLabel('Longitude').fill('47.0857');
   await page.getByRole('button', { name: 'Appliquer' }).click();
 
-  await expect(page.getByText(/-21.4527, 47.0857/)).toBeVisible();
+  await expect(page.getByText(/-21.4527, 47.0857/).first()).toBeVisible();
   await expect
     .poll(() => captured.weather.some((url) => url.includes('latitude=-21.4527')))
     .toBe(true);
@@ -283,6 +297,26 @@ test('tableau de bord : snapshot d’accessibilité des prévisions 7 jours', as
               - img /\\d+,\\d+° à \\d+,\\d+°/
             - cell "0"
   `);
+
+  expect(errors).toEqual([]);
+});
+
+test('étude agronomique : culture, indicateurs et détail journalier', async ({ page }) => {
+  const errors = collectConsoleErrors(page);
+  await installApiMocks(page);
+
+  await page.goto('/agronomie');
+  await expect(page.getByRole('heading', { level: 1, name: 'Étude agronomique' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Saisons de culture' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Indicateurs — 7 prochains jours/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Détail journalier/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Créneaux de traitement/ })).toBeVisible();
+
+  await expect(page.locator('section[aria-labelledby="agro-daily-heading"] tbody tr')).toHaveCount(7);
+  await expect(page.locator('section[aria-labelledby="agro-seasons-heading"] tbody tr')).toHaveCount(2);
+
+  await page.getByRole('button', { name: /Blé tendre/ }).click();
+  await expect(page.getByText('Blé tendre · base 0 °C')).toBeVisible();
 
   expect(errors).toEqual([]);
 });

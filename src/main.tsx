@@ -4,15 +4,20 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth.js';
 import { AuthGate } from './components/AuthGate.js';
 import { CoordinatesProvider } from './coordinates.js';
+import { PreferencesProvider } from './preferences.js';
 import { ErrorBoundary } from './components/ErrorBoundary.js';
 import { Layout } from './components/Layout.js';
 import { Loading } from './components/ui.js';
 import './index.css';
+import './theme.css';
+import './dashboard.css';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.js').then((m) => ({ default: m.Dashboard })));
 const Forecasts = lazy(() => import('./pages/Forecasts.js').then((m) => ({ default: m.Forecasts })));
 const History = lazy(() => import('./pages/History.js').then((m) => ({ default: m.History })));
+const Agronomy = lazy(() => import('./pages/Agronomy.js').then((m) => ({ default: m.Agronomy })));
 const Methodology = lazy(() => import('./pages/Methodology.js').then((m) => ({ default: m.Methodology })));
+const Settings = lazy(() => import('./pages/Settings.js').then((m) => ({ default: m.Settings })));
 const NotFound = lazy(() => import('./pages/NotFound.js').then((m) => ({ default: m.NotFound })));
 
 const root = document.getElementById('root');
@@ -23,21 +28,25 @@ createRoot(root).render(
     <BrowserRouter>
       <AuthProvider>
         <AuthGate>
-          <CoordinatesProvider>
-            <Layout>
-              <ErrorBoundary>
-                <Suspense fallback={<Loading label="Chargement de la page…" />}>
-                  <Routes>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/previsions" element={<Forecasts />} />
-                    <Route path="/historique" element={<History />} />
-                    <Route path="/methodologie" element={<Methodology />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </Suspense>
-              </ErrorBoundary>
-            </Layout>
-          </CoordinatesProvider>
+          <PreferencesProvider>
+            <CoordinatesProvider>
+              <Layout>
+                <ErrorBoundary>
+                  <Suspense fallback={<Loading label="Chargement de la page…" />}>
+                    <Routes>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/previsions" element={<Forecasts />} />
+                      <Route path="/historique" element={<History />} />
+                      <Route path="/agronomie" element={<Agronomy />} />
+                      <Route path="/methodologie" element={<Methodology />} />
+                      <Route path="/parametres" element={<Settings />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </ErrorBoundary>
+              </Layout>
+            </CoordinatesProvider>
+          </PreferencesProvider>
         </AuthGate>
       </AuthProvider>
     </BrowserRouter>

@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { COORDINATE_PRESETS, isValidCoordinates, useCoordinates, type Coordinates } from '../coordinates.js';
+import { Icon } from './icons.js';
 
+/**
+ * Sélecteur de localité du bandeau. Les champs restent des contrôles
+ * accessibles et étiquetés (`Lieu`, `Latitude`, `Longitude`) : aucune
+ * géolocalisation implicite, aucune valeur inventée.
+ */
 export function CoordinateSelector(): JSX.Element {
   const { coordinates } = useCoordinates();
   // Remonter le formulaire à chaque changement de coordonnées évite un effet
@@ -46,17 +52,22 @@ function CoordinateForm({ coordinates }: { coordinates: Coordinates }): JSX.Elem
   }
 
   return (
-    <form className="coordinate-form" onSubmit={submit} aria-label="Sélection des coordonnées">
-      <div className="field">
-        <label htmlFor="preset-location">Lieu</label>
-        <select id="preset-location" value={activePreset} onChange={(event) => applyPreset(event.target.value)}>
-          {COORDINATE_PRESETS.map((preset) => (
-            <option key={preset.name} value={preset.name}>
-              {preset.name}
-            </option>
-          ))}
-          <option value="custom">Coordonnées personnalisées</option>
-        </select>
+    <form className="coordinate-form header-search" onSubmit={submit} aria-label="Sélection des coordonnées">
+      <div className="search-field">
+        <span className="search-icon" aria-hidden="true">
+          <Icon name="search" size={16} />
+        </span>
+        <div className="field field-locality">
+          <label htmlFor="preset-location">Lieu</label>
+          <select id="preset-location" value={activePreset} onChange={(event) => applyPreset(event.target.value)}>
+            {COORDINATE_PRESETS.map((preset) => (
+              <option key={preset.name} value={preset.name}>
+                {preset.name}
+              </option>
+            ))}
+            <option value="custom">Coordonnées personnalisées</option>
+          </select>
+        </div>
       </div>
 
       <div className="field field-narrow">
@@ -89,7 +100,7 @@ function CoordinateForm({ coordinates }: { coordinates: Coordinates }): JSX.Elem
         />
       </div>
 
-      <button type="submit" className="button button-secondary">
+      <button type="submit" className="button button-secondary button-compact">
         Appliquer
       </button>
 

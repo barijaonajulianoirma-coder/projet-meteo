@@ -19,6 +19,15 @@ export const COORDINATE_PRESETS: CoordinatePreset[] = [
 
 const STORAGE_KEY = 'meteo-analyse:coordinates';
 
+export function localityName(coordinates: Coordinates): string {
+  const preset = COORDINATE_PRESETS.find(
+    (item) =>
+      Math.abs(item.latitude - coordinates.latitude) < 1e-6 &&
+      Math.abs(item.longitude - coordinates.longitude) < 1e-6,
+  );
+  return preset?.name ?? 'Coordonnées personnalisées';
+}
+
 export function isValidCoordinates(latitude: number, longitude: number): boolean {
   return (
     Number.isFinite(latitude) &&

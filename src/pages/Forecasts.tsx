@@ -29,12 +29,18 @@ import {
   Loading,
   PageHeader,
 } from '../components/ui.js';
+import { Icon } from '../components/icons.js';
 import { formatNumber, formatOffset } from '../lib/format.js';
 
 export function Forecasts(): JSX.Element {
   const { coordinates } = useCoordinates();
   const { state, refresh } = useWeather(coordinates);
   const { data, loading, error, stale } = state;
+
+  const upcoming = data
+    ? data.hourly.filter((hour) => hour.time >= (data.current?.time ?? '')).slice(0, 48)
+    : [];
+  const hourlyCards = upcoming.filter((_, index) => index % 2 === 0).slice(0, 12);
 
   if (loading && !data) {
     return <Loading label="Chargement des prévisions…" />;
@@ -50,9 +56,10 @@ export function Forecasts(): JSX.Element {
             : undefined
         }
         actions={
-          <button type="button" className="button button-secondary" onClick={refresh} disabled={loading}>
-            {loading ? 'Chargement…' : '↻ Actualiser'}
-          </button>
+          <span className="live-chip">
+            <span className="live-dot" aria-hidden="true" />
+            Prévisions Open-Meteo
+          </span>
         }
       />
 
@@ -79,6 +86,37 @@ export function Forecasts(): JSX.Element {
 
       {data && (
         <>
+          {/* Prévisions horaires */}
+          {hourlyCards.length > 0 && (
+            <section aria-labelledby="hourly-cards-heading">
+              <h2 id="hourly-cards-heading" className="section-title">
+                Prévisions horaires
+              </h2>
+              <div className="forecast-strip" role="list" aria-label="Prévisions horaires">
+                {hourlyCards.map((hour) => (
+                  <article key={hour.time} className="forecast-card forecast-hour" role="listitem">
+                    <span className="forecast-time">{formatFRHour(hour.time)}</span>
+                    <span className="forecast-main">
+                      {formatNumber(hour.temperature)}
+                      <small>{data.units.hourly['temperature_2m'] ?? '°C'}</small>
+                    </span>
+                    <span className="forecast-row">
+                      <Icon name="precipitation" size={13} />{' '}
+                      {formatNumber(hour.precipitationProbability, 0)} %
+                    </span>
+                    <span className="forecast-row">
+                      <Icon name="humidity" size={13} /> {formatNumber(hour.humidity, 0)} %
+                    </span>
+                    <span className="forecast-row">
+                      <Icon name="wind" size={13} /> {formatNumber(hour.windSpeed)}{' '}
+                      {data.units.hourly['wind_speed_10m'] ?? 'km/h'}
+                    </span>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Cartes journalières */}
           <section aria-labelledby="daily-cards-heading">
             <h2 id="daily-cards-heading" className="section-title">

@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  timeout: 30_000,
-  // Le premier rendu passe par la transformation à froid de Vite (Recharts),
-  // qui dépasse 5 s avec plusieurs workers. 15 s couvre ce démarrage réel.
+  // La transformation à froid de Vite (Dashboard + Recharts) peut dépasser
+  // 20 s lorsque quatre workers démarrent en parallèle : 60 s couvre ce cas.
+  timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

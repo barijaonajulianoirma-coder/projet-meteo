@@ -86,7 +86,63 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
+/**
+ * Mini-courbe de tendance : rend uniquement les valeurs finies fournies.
+ * Aucune interpolation n'est inventée si moins de deux points existent.
+ */
+export function Sparkline({
+  values,
+  color,
+  height = 34,
+  label,
+}: {
+  values: readonly (number | null | undefined)[];
+  color: string;
+  height?: number;
+  label: string;
+}): JSX.Element {
+  const points = values.filter(
+    (value): value is number => typeof value === 'number' && Number.isFinite(value),
+  );
+  if (points.length < 2) {
+    return <span className="sparkline-empty" aria-hidden="true" />;
+  }
+
+  const min = Math.min(...points);
+  const max = Math.max(...points);
+  const span = max - min || 1;
+  const width = 100;
+  const step = width / (points.length - 1);
+  const coords = points.map((value, index) => {
+    const x = index * step;
+    const y = height - 4 - ((value - min) / span) * (height - 8);
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  });
+
+  return (
+    <svg
+      className="sparkline"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
+    >
+      <polygon points={`0,${height} ${coords.join(' ')} ${width},${height}`} fill={color} opacity="0.14" />
+      <polyline
+        points={coords.join(' ')}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 export function ChartPanel({
+  id,
   title,
   description,
   ariaLabel,
@@ -95,6 +151,7 @@ export function ChartPanel({
   chartRef,
   children,
 }: {
+  id?: string;
   title: string;
   description?: string;
   ariaLabel: string;
@@ -104,7 +161,7 @@ export function ChartPanel({
   children: ReactNode;
 }): JSX.Element {
   return (
-    <figure className="chart-panel">
+    <figure className="chart-panel" id={id}>
       <figcaption className="chart-header">
         <div>
           <h2>{title}</h2>

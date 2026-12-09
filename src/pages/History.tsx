@@ -44,6 +44,7 @@ import {
   PageHeader,
 } from '../components/ui.js';
 import { formatNumber, MISSING_VALUE } from '../lib/format.js';
+import { Icon } from '../components/icons.js';
 import { HISTORY_SOURCE } from '../../shared/sources.js';
 
 const PAGE_SIZE = 50;
@@ -182,8 +183,8 @@ export function History(): JSX.Element {
         intro="Réanalyse ERA5 — données journalières Open-Meteo. Pas des mesures directes d'une station."
       />
 
-      {/* Panneau de filtres */}
-      <div className="filters-panel">
+      {/* Panneau de filtres et exports */}
+      <div className="filters-panel" id="exports">
         <div className="filters-row">
           <div className="field">
             <label htmlFor="hist-start">Début</label>
@@ -249,6 +250,15 @@ export function History(): JSX.Element {
           )}
           <button type="button" className="button button-ghost" onClick={setPreset2000_2020} disabled={loading}>
             2000–2020
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => window.print()}
+            disabled={!data}
+            title="Imprimer ou enregistrer la vue courante en PDF"
+          >
+            <Icon name="printer" size={15} /> Rapport PDF
           </button>
           {data && (
             <>
