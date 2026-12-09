@@ -10,6 +10,24 @@ Elle distingue trois natures de données :
 
 Stack : React 18, TypeScript, Vite, Recharts, Express, Zod, SQLite (`node:sqlite`). Tests Vitest (unitaire + intégration) et Playwright (navigateur).
 
+## Fonctionnalités
+
+L'interface est en français, en thème sombre, et organise le travail en sept vues :
+
+| Vue | Route | Contenu |
+| --- | --- | --- |
+| Tableau de bord | `/` | conditions actuelles, prévisions horaires et journalières, carte interactive de Madagascar, indicateurs clés |
+| Prévisions | `/previsions` | horizon détaillé jour par jour, températures, précipitations, vent, code météo |
+| Comparaison des villes | `/comparaison` | six villes malgaches (Antsiranana, Antananarivo, Toamasina, Mahajanga, Fianarantsoa, Toliara) comparées en parallèle : KPI, graphiques interactifs, cumuls de précipitations, carte et tableau récapitulatif |
+| Historique | `/historique` | archive ERA5, séries journalières, moyennes, cumuls et contrôle des jours manquants |
+| Agronomie | `/agronomie` | lecture agricole des données (calendrier cultural, besoins en eau) |
+| Méthodologie | `/methodologie` | définition de chaque indicateur, provenance et limites |
+| Paramètres | `/parametres` | coordonnées personnalisées, unités, préférences d'affichage |
+
+La comparaison des villes interroge `/api/weather` pour chaque ville sélectionnée en parallèle et ne conserve pas de copie serveur : aucune ville en échec n'invalide les autres, et une ville sans donnée est signalée explicitement (valeur `—`, jamais zéro inventé). Le filtre de période (24 h, 3 jours, 7 jours) porte sur les prévisions existantes et non sur un historique supplémentaire.
+
+Autres éléments transverses : export **CSV / JSON / PNG** des séries affichées, rappel de l'attribution Open-Meteo (CC BY 4.0), et états de chargement, d'erreur et de données non actualisées explicites.
+
 ## Prérequis
 
 - Node.js **≥ 22.13** (nécessaire pour `node:sqlite` sans option expérimentale)
