@@ -1,0 +1,8 @@
+{
+  "python_syntax": "passed",
+  "summary_unit_tests": 2,
+  "live_api_tested": false,
+  "streamlit_ui_tested": false,
+  "model_training_tested": false,
+  "full_dependency_install_tested": false
+}

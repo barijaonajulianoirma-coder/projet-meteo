@@ -1,0 +1,1 @@
+Ouvre ce projet et commence par prompts/01_audit.txt. Le cahier des charges décrit une cible, pas des fonctionnalités toutes déjà terminées. Audite le socle avant extension. Respecte l'ordre des prompts 01 à 10 et demande validation entre phases. N'invente ni résultats de tests ni données météo ni performances. Ne déploie et ne crée aucun service payant sans mon accord.

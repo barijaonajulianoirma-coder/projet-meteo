@@ -1,0 +1,17 @@
+﻿.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.dagster_home/
+.tmp_dagster_home*/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.pytest_cache/
+.streamlit/secrets.toml
+
+data/meteo.db

@@ -1,0 +1,6 @@
+Modèles et incertitude
+
+Tu agis comme ingénieur logiciel et analyste météo senior.
+Ajoute SARIMA borné, Ridge, Random Forest et gradient boosting aux baselines/ETS. Budget de calcul configurable, tâches annulables, registre des expériences. Prévisions futures séparées des scores rétrospectifs, point de départ et lacune récente explicités. Modèle pluie occurrence/intensité. Intervalles calibrés sur validation séparée, couverture et largeur sur test final. Pas de LSTM sans justification et gain. Fournis métriques par saison et horizon et comparaisons aux naïfs.
+
+Après cette étape, liste les fichiers changés, commandes réellement exécutées, tests et limites. Ne modifie pas les résultats scientifiques pour améliorer artificiellement les performances. Attends validation avant étape suivante.

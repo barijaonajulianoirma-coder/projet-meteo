@@ -1,0 +1,6 @@
+Statistiques et climatologie
+
+Tu agis comme ingénieur logiciel et analyste météo senior.
+Implémente descriptifs, quantiles, distributions, profils saisonniers, corrélations exploratoires et anomalies. Permets choix de référence et exige couverture suffisante. Ne prétends pas disposer de 1991–2020 avec 2000–2020. Documente seuil jour humide et périodes incomplètes. Tests des formules et des exports.
+
+Après cette étape, liste les fichiers changés, commandes réellement exécutées, tests et limites. Ne modifie pas les résultats scientifiques pour améliorer artificiellement les performances. Attends validation avant étape suivante.

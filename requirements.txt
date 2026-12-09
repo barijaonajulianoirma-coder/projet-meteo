@@ -1,0 +1,7 @@
+-r dashboard/requirements.txt
+dagster
+requests
+pandas
+pyarrow
+openpyxl
+reportlab
