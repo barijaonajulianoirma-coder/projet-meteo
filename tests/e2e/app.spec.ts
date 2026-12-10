@@ -110,7 +110,10 @@ test('changement de coordonnées : la requête utilise les nouvelles valeurs', a
   await page.getByLabel('Longitude').fill('47.0857');
   await page.getByRole('button', { name: 'Appliquer' }).click();
 
-  await expect(page.getByText(/-21.4527, 47.0857/).first()).toBeVisible();
+  // Le résumé replié du sélecteur (visible sur mobile) duplique le libellé des
+  // coordonnées : on vérifie les champs eux-mêmes, seuls visibles ici.
+  await expect(page.getByLabel('Latitude')).toHaveValue('-21.4527');
+  await expect(page.getByLabel('Longitude')).toHaveValue('47.0857');
   await expect
     .poll(() => captured.weather.some((url) => url.includes('latitude=-21.4527')))
     .toBe(true);

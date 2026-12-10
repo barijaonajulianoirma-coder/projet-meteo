@@ -25,7 +25,7 @@ export function ClimateIntelligence({ data }: { data: ForecastPayload }): JSX.El
       <div className="section-heading-row">
         <div>
           <p className="eyebrow">
-            <Icon name="spark" size={13} /> AI Climate Intelligence
+            <Icon name="spark" size={13} /> Lecture climatique
           </p>
           <h2 id="intel-heading" className="section-title">
             Lecture analytique du climat
@@ -44,13 +44,13 @@ export function ClimateIntelligence({ data }: { data: ForecastPayload }): JSX.El
           ))}
         </div>
 
-        <div className="assistant" aria-label="Weather Assistant">
+        <div className="assistant" aria-label="Assistant météo">
           <div className="assistant-head">
             <span className="assistant-avatar" aria-hidden="true">
               <Icon name="spark" size={18} />
             </span>
             <div>
-              <h3>Weather Assistant</h3>
+              <h3>Assistant météo</h3>
               <p>Analyse descriptive des données chargées</p>
             </div>
             <span className="assistant-status">

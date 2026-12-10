@@ -40,6 +40,9 @@ __pycache__/
 _kit_extracted/
 kit_*.zip
 
+# Captures de revue visuelle (générées localement, données simulées)
+visual-review/
+
 dagster_project/dagster_home/*
 !dagster_project/dagster_home/dagster.yaml
 dagster_project/.tmp_dagster_home_*/

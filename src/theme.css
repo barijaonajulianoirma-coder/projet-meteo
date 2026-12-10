@@ -104,6 +104,9 @@ body {
   color: var(--color-text);
   text-decoration: none;
   min-width: 0;
+  /* index.css figeait flex-shrink: 0 : la marque débordait de la barre
+     latérale au lieu de laisser son sous-titre passer à la ligne. */
+  flex-shrink: 1;
 }
 
 .brand-mark {
@@ -150,6 +153,12 @@ body {
   letter-spacing: 0.055em;
   white-space: nowrap;
 }
+/* La largeur utile de la marque (171 px) est juste inférieure à celle du
+   titre à sa taille d'origine : on le resserre plutôt que de le rogner. */
+.sidebar .brand-text strong {
+  font-size: 0.9rem;
+  letter-spacing: 0.045em;
+}
 .brand-text strong span {
   color: var(--color-primary-hover);
 }
@@ -158,7 +167,11 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-subtle);
-  white-space: nowrap;
+  /* Le sous-titre tient sur deux lignes plutôt que d'être coupé en plein mot
+     par la largeur fixe de la barre latérale (264 px). */
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: break-word;
 }
 
 .sidebar-nav {
@@ -237,8 +250,11 @@ body {
   justify-content: flex-start;
   font-size: 0.78rem;
 }
-.sidebar-close,
-.sidebar-toggle {
+/* Spécificité renforcée : `.icon-button` (défini plus bas) impose
+   `display: inline-grid`, ce qui rendait le hamburger et la croix visibles
+   sur ordinateur, où la barre latérale est toujours ouverte. */
+.icon-button.sidebar-close,
+.icon-button.sidebar-toggle {
   display: none;
 }
 .sidebar-scrim {
@@ -349,6 +365,19 @@ body {
   gap: 0.55rem;
   flex-wrap: wrap;
   max-width: 720px;
+}
+.coordinate-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Bouton-résumé du formulaire de coordonnées : inutile sur ordinateur, où les
+   champs sont visibles en permanence. */
+.coords-toggle {
+  display: none;
 }
 .search-field {
   position: relative;

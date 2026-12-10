@@ -1,17 +1,10 @@
 import type { AnalysisPayload, ApiErrorBody, ForecastPayload, HistoryPayload } from '../shared/types.js';
+import { ApiRequestError } from './lib/apiError.js';
+import { STATIC_DATA } from './lib/dataMode.js';
 
 const JSON_HEADERS = { accept: 'application/json' };
 
-export class ApiRequestError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number,
-    public readonly reason?: string,
-  ) {
-    super(message);
-    this.name = 'ApiRequestError';
-  }
-}
+export { ApiRequestError };
 
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
@@ -39,10 +32,15 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function getWeather(
+export async function getWeather(
   coordinates: { latitude: number; longitude: number },
   signal?: AbortSignal,
 ): Promise<ForecastPayload> {
+  if (STATIC_DATA) {
+    const { getWeatherStatic } = await import('./lib/staticApi.js');
+    return getWeatherStatic(coordinates, signal);
+  }
+
   const params = new URLSearchParams({
     latitude: String(coordinates.latitude),
     longitude: String(coordinates.longitude),
@@ -50,12 +48,17 @@ export function getWeather(
   return request<ForecastPayload>(`/api/weather?${params.toString()}`, signal);
 }
 
-export function getHistory(
+export async function getHistory(
   coordinates: { latitude: number; longitude: number },
   startDate: string,
   endDate: string,
   signal?: AbortSignal,
 ): Promise<HistoryPayload> {
+  if (STATIC_DATA) {
+    const { getHistoryStatic } = await import('./lib/staticApi.js');
+    return getHistoryStatic(coordinates, startDate, endDate, signal);
+  }
+
   const params = new URLSearchParams({
     latitude: String(coordinates.latitude),
     longitude: String(coordinates.longitude),
@@ -65,12 +68,17 @@ export function getHistory(
   return request<HistoryPayload>(`/api/history?${params.toString()}`, signal);
 }
 
-export function getAnalysis(
+export async function getAnalysis(
   coordinates: { latitude: number; longitude: number },
   startDate: string,
   endDate: string,
   signal?: AbortSignal,
 ): Promise<AnalysisPayload> {
+  if (STATIC_DATA) {
+    const { getAnalysisStatic } = await import('./lib/staticApi.js');
+    return getAnalysisStatic(coordinates, startDate, endDate, signal);
+  }
+
   const params = new URLSearchParams({
     latitude: String(coordinates.latitude),
     longitude: String(coordinates.longitude),
@@ -87,6 +95,9 @@ export interface AuthStatus {
 }
 
 export async function getAuthStatus(signal?: AbortSignal): Promise<AuthStatus> {
+  // Site statique : pas de serveur, donc pas d'authentification à vérifier.
+  if (STATIC_DATA) return { required: false, authenticated: true, username: null };
+
   const response = await fetch('/api/auth/status', { headers: JSON_HEADERS, signal });
   if (!response.ok) {
     // Serveur sans authentification : comportement historique, accès libre.

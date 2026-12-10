@@ -255,7 +255,7 @@ export function CommandCenter({ data }: { data: ForecastPayload }): JSX.Element 
       <div className="command-head">
         <div>
           <p className="eyebrow">
-            <Icon name="compass" size={13} /> Weather command deck
+            <Icon name="compass" size={13} /> Poste de commande météo
           </p>
           <h2 id="map-heading" className="section-title">
             Carte météorologique interactive
@@ -426,7 +426,7 @@ export function CommandCenter({ data }: { data: ForecastPayload }): JSX.Element 
         <aside className="command-rail" aria-label="Prévisions et conditions">
           <div className="rail-head">
             <span className="rail-kicker">{safeIndex === 0 ? 'Conditions actuelles' : 'Aperçu horaire'}</span>
-            <span className="badge badge-info">{safeIndex === 0 ? 'Live' : formatFRHour(selectedHour?.time ?? '')}</span>
+            <span className="badge badge-info">{safeIndex === 0 ? 'Direct' : formatFRHour(selectedHour?.time ?? '')}</span>
           </div>
 
           <div className="rail-hero">
@@ -479,7 +479,7 @@ export function CommandCenter({ data }: { data: ForecastPayload }): JSX.Element 
           {hourlyCards.length > 0 && (
             <div className="rail-block">
               <div className="rail-block-head">
-                <h3>Hourly forecast</h3>
+                <h3>Prévisions horaires</h3>
                 <span>48 h</span>
               </div>
               <div className="rail-hours" role="list" aria-label="Prévisions horaires">
@@ -508,7 +508,7 @@ export function CommandCenter({ data }: { data: ForecastPayload }): JSX.Element 
 
           <div className="rail-block">
             <div className="rail-block-head">
-              <h3>Daily forecast</h3>
+              <h3>Prévisions journalières</h3>
               <span>{data.daily.length} jours</span>
             </div>
             <ul className="rail-days">
@@ -529,7 +529,7 @@ export function CommandCenter({ data }: { data: ForecastPayload }): JSX.Element 
 
           <div className="rail-block rail-signals">
             <div className="rail-block-head">
-              <h3>Weather alerts</h3>
+              <h3>Alertes météo</h3>
               <span>règles internes</span>
             </div>
             <ul>

@@ -456,7 +456,7 @@ export function Dashboard(): JSX.Element {
         actions={
           <span className="live-chip">
             <span className="live-dot" aria-hidden="true" />
-            Monitoring en temps réel
+Suivi en temps réel
           </span>
         }
       />

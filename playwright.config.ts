@@ -15,11 +15,31 @@ export default defineConfig({
     locale: 'fr-FR',
     trace: 'on-first-retry',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: 'npm run dev:client -- --host 127.0.0.1',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: 'static.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Build public GitHub Pages : Open-Meteo appelé directement, sans /api.
+      name: 'static',
+      testMatch: 'static.spec.ts',
+      use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:4173/projet-meteo/' },
+    },
+  ],
+  webServer: [
+    {
+      command: 'npm run dev:client -- --host 127.0.0.1',
+      url: 'http://127.0.0.1:5173',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: 'node scripts/previewStatic.mjs',
+      url: 'http://127.0.0.1:4173/projet-meteo/',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

@@ -7,6 +7,7 @@ import { Icon, type IconName } from './icons.js';
 import { useHealth } from '../hooks/useHealth.js';
 import { REFRESH_EVENT, STATUS_EVENT, type WeatherStatusDetail } from '../hooks/useWeather.js';
 import { formatUtcInOffset } from '../lib/format.js';
+import { STATIC_DATA } from '../lib/dataMode.js';
 
 interface NavItem {
   to: string;
@@ -19,14 +20,14 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: 'Surveillance',
     items: [
-      { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
-      { to: '/#conditions', label: 'Live Weather', icon: 'sun' },
-      { to: '/#map', label: 'Interactive Map', icon: 'map' },
+      { to: '/', label: 'Tableau de bord', icon: 'dashboard', end: true },
+      { to: '/#conditions', label: 'Conditions actuelles', icon: 'sun' },
+      { to: '/#map', label: 'Carte interactive', icon: 'map' },
     ],
   },
   {
     label: 'Prévisions',
-    items: [{ to: '/previsions', label: 'Forecast Analytics', icon: 'forecast' }],
+    items: [{ to: '/previsions', label: 'Prévisions détaillées', icon: 'forecast' }],
   },
   {
     label: 'Comparaison',
@@ -39,8 +40,8 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { to: '/#chart-precipitation', label: 'Précipitations', icon: 'precipitation' },
       { to: '/#chart-wind', label: 'Vent', icon: 'wind' },
       { to: '/#chart-humidity', label: 'Humidité', icon: 'humidity' },
-      { to: '/#analysis', label: 'Climate Analytics', icon: 'climate' },
-      { to: '/historique', label: 'Historical Data', icon: 'history' },
+      { to: '/#analysis', label: 'Analyses climatiques', icon: 'climate' },
+      { to: '/historique', label: 'Historique ERA5', icon: 'history' },
       { to: '/agronomie', label: 'Étude agronomique', icon: 'climate' },
     ],
   },
@@ -55,7 +56,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
 ];
 
 const MOBILE_NAV: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
+  { to: '/', label: 'Accueil', icon: 'dashboard', end: true },
   { to: '/previsions', label: 'Prévisions', icon: 'forecast' },
   { to: '/comparaison', label: 'Villes', icon: 'map' },
   { to: '/historique', label: 'Historique', icon: 'history' },
@@ -152,7 +153,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
 
   const connection =
     health.status === 'online'
-      ? { tone: 'ok', label: 'API connectée' }
+      ? { tone: 'ok', label: STATIC_DATA ? 'Open-Meteo direct' : 'API connectée' }
       : health.status === 'offline'
         ? { tone: 'down', label: 'API hors ligne' }
         : { tone: 'waiting', label: 'Connexion…' };
@@ -192,7 +193,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
               <strong>
                 METEO <span>INTELLIGENCE</span>
               </strong>
-              <small>Advanced Weather &amp; Climate Analytics</small>
+              <small>Analyse météo &amp; climat</small>
             </span>
           </Link>
           <button
@@ -272,7 +273,7 @@ export function Layout({ children }: { children: ReactNode }): JSX.Element {
                 <strong>
                   METEO <span>INTELLIGENCE</span>
                 </strong>
-                <small>Advanced Analytics</small>
+                <small>Analyse météo</small>
               </span>
             </Link>
 

@@ -118,10 +118,11 @@ export function Methodology(): JSX.Element {
 
         <h2>Analyses avancées (tableau de bord)</h2>
         <p>
-          Le tableau de bord charge une étude sur l'archive ERA5 via <code>GET /api/analysis</code>
-          (périodes prédéfinies 5 ans, 10 ans ou 2000–2020). Les calculs sont purs côté serveur
-          (<code>shared/analysis.ts</code>) : aucune donnée n'est inventée et les observations incomplètes
-          sont exclues des estimateurs concernés.
+          Le tableau de bord charge une étude sur l'archive ERA5 (périodes prédéfinies 5 ans, 10 ans
+          ou 2000–2020) via <code>GET /api/analysis</code> en mode serveur, ou directement dans le
+          navigateur avec le mode statique GitHub Pages. Les calculs sont purs (<code>shared/analysis.ts</code>)
+          et identiques dans les deux modes : aucune donnée n'est inventée et les observations
+          incomplètes sont exclues des estimateurs concernés.
         </p>
         <ul>
           <li>
@@ -152,8 +153,9 @@ export function Methodology(): JSX.Element {
 
         <h2>Cache et actualisation</h2>
         <ul>
-          <li>Le serveur met en cache les prévisions pendant <strong>15 minutes</strong> par jeu de coordonnées.</li>
-          <li>Les archives ERA5 sont mises en cache <strong>1 heure</strong> par segment annuel.</li>
+          <li>Les prévisions sont mises en cache pendant <strong>15 minutes</strong> par jeu de coordonnées
+            (serveur, ou mémoire du navigateur en mode statique).</li>
+          <li>Les archives ERA5 sont mises en cache <strong>1 heure</strong> par segment annuel, selon le même principe.</li>
           <li>Le résultat d'analyse (<code>/api/analysis</code>) est mis en cache <strong>1 heure</strong> par coordonnées et période.</li>
           <li>Le tableau de bord s'actualise automatiquement toutes les <strong>15 minutes</strong> lorsque l'onglet
             est visible. Un seul polling est actif à la fois et est nettoyé au démontage du composant.</li>

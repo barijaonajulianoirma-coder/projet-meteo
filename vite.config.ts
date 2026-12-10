@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  // GitHub Pages sert le site sous /<dépôt>/ : le workflow fixe VITE_BASE.
+  base: process.env.VITE_BASE || '/',
   server: {
     port: 5173,
     proxy: {

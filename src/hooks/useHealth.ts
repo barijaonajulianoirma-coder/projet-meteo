@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { STATIC_DATA } from '../lib/dataMode.js';
 
 export type HealthStatus = 'checking' | 'online' | 'offline';
 
@@ -15,13 +16,16 @@ const POLL_MS = 60_000;
  * En cas d'échec réseau, l'état passe à `offline` sans erreur console.
  */
 export function useHealth(): HealthState {
-  const [state, setState] = useState<HealthState>({
-    status: 'checking',
-    checkedAt: null,
-    uptimeSeconds: null,
-  });
+  const [state, setState] = useState<HealthState>(() =>
+    STATIC_DATA
+      ? { status: 'online', checkedAt: null, uptimeSeconds: null }
+      : { status: 'checking', checkedAt: null, uptimeSeconds: null },
+  );
 
   useEffect(() => {
+    // Site statique : aucun serveur à sonder, Open-Meteo est appelé directement.
+    if (STATIC_DATA) return;
+
     let active = true;
     const controller = new AbortController();
 

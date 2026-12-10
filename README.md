@@ -1,5 +1,7 @@
 # Météo Analyse
 
+[![CI](https://github.com/barijaonajulianoirma-coder/projet-meteo/actions/workflows/ci.yml/badge.svg)](https://github.com/barijaonajulianoirma-coder/projet-meteo/actions/workflows/ci.yml)
+
 Plateforme d'analyse météorologique en français pour Antananarivo et des coordonnées personnalisées, basée sur les API publiques [Open-Meteo](https://open-meteo.com/).
 
 Elle distingue trois natures de données :
@@ -74,7 +76,7 @@ tests/e2e/           tests Playwright (API simulée)
 Dockerfile           image de production multi-stage
 ```
 
-Le backend est le **seul** à appeler Open-Meteo : aucune URL externe fournie par le client n'est acceptée. Les réponses amont sont validées par Zod, les valeurs absentes restent `null` et ne sont jamais remplacées par zéro.
+Dans le déploiement serveur, le backend est le **seul** à appeler Open-Meteo : aucune URL externe fournie par le client n'est acceptée. En mode statique GitHub Pages, le navigateur appelle les mêmes points d'entrée fixes (`api.open-meteo.com`, `archive-api.open-meteo.com`), construits avec `URLSearchParams` — jamais une URL arbitraire. Les réponses amont sont validées par Zod, les valeurs absentes restent `null` et ne sont jamais remplacées par zéro.
 
 ### Routes API
 
@@ -298,6 +300,37 @@ Vérifier : réponse `200` sur `/api/health`, en-têtes de sécurité, frontend 
 
 Les données sont fournies par Open-Meteo sous licence **CC BY 4.0** ; l'attribution est affichée dans l'interface et dans les exports. Consultez les [conditions d'utilisation](https://open-meteo.com/en/terms) et la [documentation](https://open-meteo.com/en/docs) avant un usage à fort trafic. Le rafraîchissement navigateur toutes les 15 minutes n'est **pas** une collecte permanente : l'application consulte les données à la demande et ne stocke pas d'historique de prévisions.
 
+## Publication sur GitHub Pages (site public, sans serveur)
+
+Le site est publié sur **GitHub Pages** par le workflow `.github/workflows/pages.yml`, à l'adresse :
+
+```text
+https://barijaonajulianoirma-coder.github.io/projet-meteo/
+```
+
+GitHub Pages ne sert que des fichiers statiques : il ne peut pas exécuter l'API Express. Le build public est donc compilé avec `VITE_STATIC_DATA=true` et l'interface appelle **directement Open-Meteo depuis le navigateur** (prévisions, archive ERA5), en réutilisant les mêmes schémas Zod, normalisations et le même moteur d'analyse statistique que le serveur. Les réponses sont mises en cache en mémoire (15 min pour les prévisions, 1 h pour l'archive et les analyses) ; timeout et deux nouvelles tentatives sont conservés côté navigateur.
+
+Différences avec le déploiement serveur :
+
+- pas d'authentification (site public, lecture seule) ;
+- pas de cache partagé, de limitation de débit ni de journalisation centralisée : les appels Open-Meteo partent de chaque navigateur ;
+- l'archive ERA5 et les calculs d'analyse s'exécutent dans l'onglet, ce qui peut prendre quelques secondes sur une longue période.
+
+Mise en service (une seule fois) : **Settings → Pages → Build and deployment → Source : GitHub Actions**. Le workflow s'exécute ensuite à chaque push sur `master`, ou manuellement (`workflow_dispatch`).
+
+Pour vérifier le rendu local du build public :
+
+```bash
+VITE_STATIC_DATA=true VITE_BASE=/projet-meteo/ npm run build:client
+# Sous Git Bash (Windows), préfixer par MSYS_NO_PATHCONV=1 pour éviter la
+# conversion du chemin /projet-meteo/ par MSYS.
+cp dist/index.html dist/404.html
+npx vite preview --base /projet-meteo/
+# → http://localhost:4173/projet-meteo/
+```
+
+Le mode serveur reste le comportement par défaut : sans `VITE_STATIC_DATA`, le frontend continue d'appeler `/api` et l'API Express conserve cache, limitation de débit, authentification et validation des périodes.
+
 ## Tests
 
 ```bash
@@ -313,10 +346,13 @@ Les tests unitaires couvrent coordonnées, dates (dont années bissextiles), sch
 
 ### Intégration continue
 
-Le workflow GitHub Actions (`.github/workflows/ci.yml`) s'exécute sur chaque push et pull request vers `main`/`master` :
+Le workflow GitHub Actions (`.github/workflows/ci.yml`) s'exécute sur chaque push, sur chaque pull request et manuellement (`workflow_dispatch`), pour **toutes les branches** : une branche de travail est ainsi validée avant d'être proposée en PR. Les quatre jobs tournent en parallèle :
 
-1. `npm run lint` + `npm run typecheck` + `npm test`
-2. `npm run test:e2e` (Chromium + deps système)
-3. `docker build` de l'image de production
+1. `quality` : `npm run lint` + `npm run typecheck` + `npm test`
+2. `e2e` : `npm run test:e2e` (Chromium + dépendances système)
+3. `dagster` : validation des définitions et `pytest` du pipeline Dagster
+4. `docker` : build de l'image de production
+
+Le badge ci-dessus reflète l'état du workflow sur la branche par défaut. Un échec annule les exécutions précédentes de la même branche (`concurrency`).
 
 Sur la machine locale, `npm run ci` rejoue les étapes 1–2 (sans Docker).

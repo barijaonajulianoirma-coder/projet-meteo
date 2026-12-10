@@ -27,9 +27,12 @@ const NotFound = lazy(() => import('./pages/NotFound.js').then((m) => ({ default
 const root = document.getElementById('root');
 if (!root) throw new Error('Élément #root introuvable dans le DOM.');
 
+// Sur GitHub Pages, l'application vit sous /<dépôt>/ : BASE_URL le reflète.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
 createRoot(root).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <AuthProvider>
         <AuthGate>
           <PreferencesProvider>
