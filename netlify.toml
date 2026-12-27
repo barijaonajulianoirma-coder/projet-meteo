@@ -2,6 +2,9 @@
   command = "npm run build:client"
   publish = "dist"
 
+[build.environment]
+  VITE_STATIC_DATA = "true"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
